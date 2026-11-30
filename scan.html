@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Face Control — Новогодний корпоратив</title>
-	<link rel="manifest" href="manifest.json">
+    <link rel="manifest" href="manifest.json">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -50,22 +50,35 @@
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
         }
 
-        .subtitle {
-            font-size: 11px;
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            color: var(--gold);
-            margin-bottom: 6px;
-        }
-
-        h1 {
-            font-family: 'Cinzel', serif;
-            font-size: 22px;
-            color: var(--gold-light);
-            letter-spacing: 1px;
-            margin-bottom: 18px;
+        .header-block {
+            text-align: center;
+            margin-bottom: 16px;
             border-bottom: 1px solid rgba(212, 175, 55, 0.4);
             padding-bottom: 12px;
+        }
+
+        .brand-top {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 4px;
+            color: var(--gold-light);
+            text-transform: uppercase;
+        }
+
+        .header-dot {
+            font-size: 14px;
+            line-height: 1;
+            margin: 6px 0;
+            color: var(--gold);
+        }
+
+        .main-title {
+            font-family: 'Cinzel', serif;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--gold-light);
         }
 
         #reader {
@@ -185,48 +198,19 @@
         .btn-next:active {
             background: var(--gold-light);
         }
-
-        /* Ручной ввод на случай плохого освещения */
-        .manual-input {
-            margin-top: 16px;
-            display: flex;
-            gap: 8px;
-        }
-
-        .manual-input input {
-            flex: 1;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid var(--gold);
-            color: #fff;
-            padding: 10px;
-            font-size: 14px;
-            outline: none;
-        }
-
-        .manual-input button {
-            background: transparent;
-            border: 1px solid var(--gold);
-            color: var(--gold);
-            padding: 0 14px;
-            font-weight: 600;
-            cursor: pointer;
-        }
     </style>
 </head>
 <body>
 
 <div class="frame">
-    <div class="subtitle">Columbia Pictures не представляет</div>
-    <h1>FACE CONTROL • 2ГИС</h1>
+    <div class="header-block">
+        <div class="brand-top">2ГИС</div>
+        <div class="header-dot">•</div>
+        <h1 class="main-title">FACE CONTROL</h1>
+    </div>
 
     <!-- Окно камеры -->
     <div id="reader"></div>
-
-    <!-- Резервный ввод номера билета вручную -->
-    <div class="manual-input">
-        <input type="text" id="manualCode" placeholder="Код билета (напр. 2GIS-01)">
-        <button onclick="checkManual()">ОК</button>
-    </div>
 </div>
 
 <!-- Всплывающая карточка гостя -->
@@ -250,7 +234,7 @@
         "2GIS-01": {
             name: "Вдовин Марат Владимирович",
             nickname: "«Капитан Жемчужины»",
-            photo: "photos/vdovin.jpg" // Путь к фото или прямая ссылка
+            photo: "photos/vdovin.jpg"
         },
         "2GIS-02": {
             name: "Асмандияров Юнир Русланович",
@@ -286,7 +270,6 @@
             nickname.textContent = guest.nickname;
             name.textContent = guest.name;
             ticketNum.textContent = `Пропуск: ${cleanCode}`;
-            // Вибрация при успешном сканировании (на Android)
             if (navigator.vibrate) navigator.vibrate(100);
         } else {
             badge.textContent = "НЕИЗВЕСТНЫЙ ПРОПУСК";
@@ -304,13 +287,7 @@
 
     function closeModal() {
         document.getElementById('guestModal').style.display = "none";
-        document.getElementById('manualCode').value = "";
         isScanningPaused = false;
-    }
-
-    function checkManual() {
-        const val = document.getElementById('manualCode').value;
-        if (val) showGuest(val);
     }
 
     function onScanSuccess(decodedText) {
