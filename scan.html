@@ -37,9 +37,69 @@
             padding: 16px;
         }
 
-        .frame {
+        /* Обёртка для основной рамки и внешней иконки камеры */
+        .app-shell {
             width: 100%;
             max-width: 420px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Небольшая иконка камеры за пределами основной рамки */
+        .camera-trigger {
+            align-self: flex-end;
+            width: 38px;
+            height: 38px;
+            margin-bottom: 8px;
+            border-radius: 50%;
+            border: 1.5px solid var(--gold);
+            background: rgba(36, 6, 11, 0.85);
+            color: var(--gold-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .camera-trigger:active {
+            transform: scale(0.94);
+            background: rgba(212, 175, 55, 0.2);
+        }
+
+        .camera-trigger.is-open {
+            background: var(--gold);
+            color: var(--bg-dark);
+        }
+
+        /* Всплывающая панель выбора камеры и управления сканером */
+        .camera-drawer {
+            display: none;
+            width: 100%;
+            margin-bottom: 10px;
+            padding: 12px 14px;
+            border: 1.5px solid var(--gold);
+            border-radius: 4px;
+            background: rgba(26, 5, 12, 0.96);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+        }
+
+        .camera-drawer.open {
+            display: block;
+        }
+
+        .camera-drawer-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--gold);
+            margin-bottom: 8px;
+        }
+
+        .frame {
+            width: 100%;
             border: 2px solid var(--gold);
             outline: 1px solid var(--gold);
             outline-offset: -6px;
@@ -57,28 +117,23 @@
             padding-bottom: 12px;
         }
 
-        .brand-top {
-            font-family: 'Montserrat', sans-serif;
-            font-size: 15px;
-            font-weight: 600;
-            letter-spacing: 4px;
-            color: var(--gold-light);
-            text-transform: uppercase;
-        }
-
-        .header-dot {
-            font-size: 14px;
-            line-height: 1;
-            margin: 6px 0;
-            color: var(--gold);
-        }
-
+        .brand-top,
         .main-title {
             font-family: 'Cinzel', serif;
             font-size: 24px;
             font-weight: 700;
             letter-spacing: 2px;
+            line-height: 1.15;
             color: var(--gold-light);
+            text-transform: uppercase;
+        }
+
+        .header-dot {
+            font-size: 24px;
+            line-height: 0.7;
+            margin: 8px 0;
+            color: var(--gold);
+            font-weight: 700;
         }
 
         #reader {
@@ -89,7 +144,33 @@
             background: #000;
         }
 
-        /* Стилизация элементов внутри библиотеки сканера */
+        /* Прячем панель управления по умолчанию и показываем только внутри .camera-drawer */
+        #reader__dashboard_section {
+            display: none !important;
+        }
+
+        .camera-drawer.open #reader__dashboard_section {
+            display: block !important;
+        }
+
+        #reader__dashboard_section_csr > div:first-child {
+            margin-bottom: 8px;
+            font-size: 12px;
+            color: var(--gold-light);
+        }
+
+        #reader__dashboard_section_csr select {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 4px;
+            border: 1px solid var(--gold);
+            background: #1a050c;
+            color: var(--gold-light);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
         #reader__dashboard_section_csr button {
             background: var(--gold) !important;
             color: var(--bg-dark) !important;
@@ -97,7 +178,7 @@
             padding: 10px 18px !important;
             font-weight: 600 !important;
             border-radius: 4px !important;
-            margin: 10px 0 !important;
+            margin: 6px 4px 0 !important;
             cursor: pointer;
             text-transform: uppercase;
             font-size: 12px;
@@ -202,15 +283,38 @@
 </head>
 <body>
 
-<div class="frame">
-    <div class="header-block">
-        <div class="brand-top">2ГИС</div>
-        <div class="header-dot">•</div>
-        <h1 class="main-title">FACE CONTROL</h1>
+<div class="app-shell">
+    <!-- Иконка камеры за пределами основной рамки -->
+    <button
+        type="button"
+        class="camera-trigger"
+        id="cameraToggleBtn"
+        aria-label="Настройки камеры"
+        aria-expanded="false"
+        onclick="toggleCameraDrawer()"
+    >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+        </svg>
+    </button>
+
+    <!-- Выпадающий блок выбора камеры (появляется при нажатии на иконку) -->
+    <div class="camera-drawer" id="cameraDrawer">
+        <div class="camera-drawer-title">Выбор камеры</div>
+        <div id="cameraDrawerMount"></div>
     </div>
 
-    <!-- Окно камеры -->
-    <div id="reader"></div>
+    <div class="frame">
+        <div class="header-block">
+            <div class="brand-top">2ГИС</div>
+            <div class="header-dot">•</div>
+            <h1 class="main-title">FACE CONTROL</h1>
+        </div>
+
+        <!-- Окно камеры -->
+        <div id="reader"></div>
+    </div>
 </div>
 
 <!-- Всплывающая карточка гостя -->
@@ -250,6 +354,22 @@
 
     let html5QrcodeScanner;
     let isScanningPaused = false;
+
+    function toggleCameraDrawer() {
+        const drawer = document.getElementById('cameraDrawer');
+        const btn = document.getElementById('cameraToggleBtn');
+        const isOpen = drawer.classList.toggle('open');
+        btn.classList.toggle('is-open', isOpen);
+        btn.setAttribute('aria-expanded', String(isOpen));
+    }
+
+    function moveDashboardToDrawer() {
+        const dashboard = document.getElementById('reader__dashboard_section');
+        const mount = document.getElementById('cameraDrawerMount');
+        if (dashboard && mount && dashboard.parentElement !== mount) {
+            mount.appendChild(dashboard);
+        }
+    }
 
     function showGuest(code) {
         const cleanCode = code.trim().toUpperCase();
@@ -308,6 +428,13 @@
             false
         );
         html5QrcodeScanner.render(onScanSuccess);
+
+        // Переносим панель выбора камеры в скрываемый блок, как только библиотека отрисует её
+        const observer = new MutationObserver(() => {
+            moveDashboardToDrawer();
+        });
+        observer.observe(document.getElementById('reader'), { childList: true, subtree: true });
+        setTimeout(moveDashboardToDrawer, 400);
     });
 </script>
 <script>
