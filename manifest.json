@@ -4,7 +4,7 @@
   "start_url": "/party-pass/scan.html",
   "scope": "/party-pass/",
   "display": "fullscreen",
-  "background_color": "#24060b",
+  "background_color": "#1a050c",
   "theme_color": "#3b0d14",
   "icons": [
     {
