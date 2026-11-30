@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Face Control — Новогодний корпоратив</title>
+    <!-- Подключаем библиотеку для сканирования QR через камеру -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-burgundy: #3b0d14;
+            --bg-dark: #24060b;
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: radial-gradient(circle at center, var(--bg-burgundy) 0%, var(--bg-dark) 100%);
+            color: var(--gold-light);
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .frame {
+            width: 100%;
+            max-width: 420px;
+            border: 2px solid var(--gold);
+            outline: 1px solid var(--gold);
+            outline-offset: -6px;
+            padding: 20px 16px;
+            text-align: center;
+            position: relative;
+            background: rgba(36, 6, 11, 0.7);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        .subtitle {
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 6px;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 22px;
+            color: var(--gold-light);
+            letter-spacing: 1px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.4);
+            padding-bottom: 12px;
+        }
+
+        #reader {
+            width: 100%;
+            border: 1px solid var(--gold);
+            overflow: hidden;
+            border-radius: 4px;
+            background: #000;
+        }
+
+        /* Стилизация элементов внутри библиотеки сканера */
+        #reader__dashboard_section_csr button {
+            background: var(--gold) !important;
+            color: var(--bg-dark) !important;
+            border: none !important;
+            padding: 10px 18px !important;
+            font-weight: 600 !important;
+            border-radius: 4px !important;
+            margin: 10px 0 !important;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 12px;
+        }
+
+        /* Карточка гостя (всплывает при успешном сканировании) */
+        .guest-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(18, 3, 5, 0.92);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .guest-card {
+            width: 100%;
+            max-width: 380px;
+            background: linear-gradient(180deg, #4a1019 0%, #24060b 100%);
+            border: 2px solid var(--gold);
+            outline: 1px solid var(--gold);
+            outline-offset: -6px;
+            padding: 24px 20px;
+            text-align: center;
+        }
+
+        .status-badge {
+            display: inline-block;
+            background: var(--gold);
+            color: var(--bg-dark);
+            font-weight: 700;
+            font-size: 11px;
+            letter-spacing: 2px;
+            padding: 4px 12px;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+        }
+
+        .status-badge.error {
+            background: #ff4d4d;
+            color: #fff;
+        }
+
+        .guest-photo {
+            width: 170px;
+            height: 170px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 3px solid var(--gold);
+            margin: 0 auto 16px;
+            display: block;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+        }
+
+        .guest-nickname {
+            font-family: 'Cinzel', serif;
+            font-size: 22px;
+            color: var(--gold);
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+
+        .guest-name {
+            font-size: 16px;
+            color: var(--gold-light);
+            margin-bottom: 8px;
+        }
+
+        .ticket-num {
+            font-size: 12px;
+            color: rgba(243, 229, 171, 0.6);
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+
+        .btn-next {
+            width: 100%;
+            background: var(--gold);
+            color: var(--bg-dark);
+            border: none;
+            padding: 14px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-next:active {
+            background: var(--gold-light);
+        }
+
+        /* Ручной ввод на случай плохого освещения */
+        .manual-input {
+            margin-top: 16px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .manual-input input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--gold);
+            color: #fff;
+            padding: 10px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .manual-input button {
+            background: transparent;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 0 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="frame">
+    <div class="subtitle">Columbia Pictures не представляет</div>
+    <h1>FACE CONTROL • 2ГИС</h1>
+
+    <!-- Окно камеры -->
+    <div id="reader"></div>
+
+    <!-- Резервный ввод номера билета вручную -->
+    <div class="manual-input">
+        <input type="text" id="manualCode" placeholder="Код билета (напр. 2GIS-01)">
+        <button onclick="checkManual()">ОК</button>
+    </div>
+</div>
+
+<!-- Всплывающая карточка гостя -->
+<div class="guest-modal" id="guestModal">
+    <div class="guest-card">
+        <div class="status-badge" id="statusBadge">ДОСТУП РАЗРЕШЁН</div>
+        <img src="" alt="Фото гостя" class="guest-photo" id="guestPhoto">
+        <div class="guest-nickname" id="guestNickname">«Прозвище»</div>
+        <div class="guest-name" id="guestName">Иванов Иван Иванович</div>
+        <div class="ticket-num" id="ticketNum">Билет № 2GIS-01</div>
+        <button class="btn-next" onclick="closeModal()">Следующий гость</button>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // БАЗА ГОСТЕЙ (Заполните своими данными)
+    // Ключ (слева) — это текст, зашитый в QR-код билета
+    // ==========================================
+    const GUESTS_DB = {
+        "2GIS-01": {
+            name: "Вдовин Марат Владимирович",
+            nickname: "«Капитан Жемчужины»",
+            photo: "photos/vdovin.jpg" // Путь к фото или прямая ссылка
+        },
+        "2GIS-02": {
+            name: "Волкова Анна Дмитриевна",
+            nickname: "«Золотой мальчик»",
+            photo: "photos/yunir.jpg"
+        },
+        "2GIS-03": {
+            name: "Кузнецов Максим Андреевич",
+            nickname: "«Ночной Сталкер»",
+            photo: "https://via.placeholder.com/300x300.png?text=Фото+Гостя"
+        }
+    };
+
+    let html5QrcodeScanner;
+    let isScanningPaused = false;
+
+    function showGuest(code) {
+        const cleanCode = code.trim().toUpperCase();
+        const guest = GUESTS_DB[cleanCode];
+
+        const modal = document.getElementById('guestModal');
+        const badge = document.getElementById('statusBadge');
+        const photo = document.getElementById('guestPhoto');
+        const nickname = document.getElementById('guestNickname');
+        const name = document.getElementById('guestName');
+        const ticketNum = document.getElementById('ticketNum');
+
+        if (guest) {
+            badge.textContent = "ДОСТУП РАЗРЕШЁН";
+            badge.classList.remove("error");
+            photo.style.display = "block";
+            photo.src = guest.photo;
+            nickname.textContent = guest.nickname;
+            name.textContent = guest.name;
+            ticketNum.textContent = `Пропуск: ${cleanCode}`;
+            // Вибрация при успешном сканировании (на Android)
+            if (navigator.vibrate) navigator.vibrate(100);
+        } else {
+            badge.textContent = "НЕИЗВЕСТНЫЙ ПРОПУСК";
+            badge.classList.add("error");
+            photo.style.display = "none";
+            nickname.textContent = "«Безбилетник»";
+            name.textContent = "Гость не найден в списке";
+            ticketNum.textContent = `Код: ${cleanCode}`;
+            if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+        }
+
+        modal.style.display = "flex";
+        isScanningPaused = true;
+    }
+
+    function closeModal() {
+        document.getElementById('guestModal').style.display = "none";
+        document.getElementById('manualCode').value = "";
+        isScanningPaused = false;
+    }
+
+    function checkManual() {
+        const val = document.getElementById('manualCode').value;
+        if (val) showGuest(val);
+    }
+
+    function onScanSuccess(decodedText) {
+        if (!isScanningPaused) {
+            showGuest(decodedText);
+        }
+    }
+
+    // Запуск сканера при загрузке страницы
+    window.addEventListener('DOMContentLoaded', () => {
+        html5QrcodeScanner = new Html5QrcodeScanner(
+            "reader",
+            {
+                fps: 10,
+                qrbox: { width: 220, height: 220 },
+                rememberLastUsedCamera: true
+            },
+            false
+        );
+        html5QrcodeScanner.render(onScanSuccess);
+    });
+</script>
+
+</body>
+</html>
