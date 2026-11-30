@@ -2,7 +2,15 @@
   "name": "Face Control • 2ГИС",
   "short_name": "Face Control",
   "start_url": "/party-pass/scan.html",
+  "scope": "/party-pass/",
   "display": "fullscreen",
   "background_color": "#24060b",
-  "theme_color": "#3b0d14"
+  "theme_color": "#3b0d14",
+  "icons": [
+    {
+      "src": "photos/yunir.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    }
+  ]
 }
